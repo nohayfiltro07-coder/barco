@@ -1,0 +1,2053 @@
+name: build-apk
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Escribir proyecto
+        run: |
+          set -e
+          mkdir -p app/src/main/java/com/venice/corsario
+          mkdir -p app/src/main/res/values
+          mkdir -p app/src/main/res/drawable
+          mkdir -p app/src/main/res/mipmap
+          mkdir -p app/src/main/res/mipmap-anydpi-v26
+
+          cat > settings.gradle.kts <<'EOF_A'
+          pluginManagement {
+              repositories {
+                  google()
+                  mavenCentral()
+                  gradlePluginPortal()
+              }
+          }
+          dependencyResolutionManagement {
+              repositories {
+                  google()
+                  mavenCentral()
+              }
+          }
+          rootProject.name = "Corsario"
+          include(":app")
+          EOF_A
+
+          cat > build.gradle.kts <<'EOF_B'
+          plugins {
+              id("com.android.application") version "8.5.2" apply false
+          }
+          EOF_B
+
+          cat > gradle.properties <<'EOF_C'
+          org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
+          android.useAndroidX=false
+          android.nonTransitiveRClass=true
+          EOF_C
+
+          cat > .gitignore <<'EOF_D'
+          .gradle/
+          build/
+          local.properties
+          EOF_D
+
+          cat > app/build.gradle.kts <<'EOF_E'
+          plugins {
+              id("com.android.application")
+          }
+
+          android {
+              namespace = "com.venice.corsario"
+              compileSdk = 34
+
+              defaultConfig {
+                  applicationId = "com.venice.corsario"
+                  minSdk = 21
+                  targetSdk = 34
+                  versionCode = 2
+                  versionName = "1.1"
+              }
+
+              buildTypes {
+                  release {
+                      isMinifyEnabled = false
+                  }
+              }
+
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+          }
+          EOF_E
+
+          cat > app/src/main/AndroidManifest.xml <<'EOF_F'
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+              <application
+                  android:allowBackup="true"
+                  android:icon="@mipmap/ic_launcher"
+                  android:roundIcon="@mipmap/ic_launcher"
+                  android:label="@string/app_name"
+                  android:supportsRtl="true"
+                  android:theme="@style/AppTheme">
+                  <activity
+                      android:name=".MainActivity"
+                      android:exported="true"
+                      android:screenOrientation="sensorLandscape"
+                      android:configChanges="orientation|screenSize|keyboardHidden">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+              </application>
+
+          </manifest>
+          EOF_F
+
+          cat > app/src/main/res/values/strings.xml <<'EOF_G'
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <string name="app_name">Corsario</string>
+          </resources>
+          EOF_G
+
+          cat > app/src/main/res/values/colors.xml <<'EOF_H'
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <color name="iconBg">#0A2A44</color>
+          </resources>
+          EOF_H
+
+          cat > app/src/main/res/values/themes.xml <<'EOF_I'
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <style name="AppTheme" parent="@android:style/Theme.Material.NoActionBar">
+                  <item name="android:windowBackground">#FF05080C</item>
+                  <item name="android:statusBarColor">#FF05080C</item>
+                  <item name="android:navigationBarColor">#FF05080C</item>
+                  <item name="android:windowLightStatusBar">false</item>
+              </style>
+          </resources>
+          EOF_I
+
+          cat > app/src/main/res/drawable/ic_launcher_foreground.xml <<'EOF_J'
+          <?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="108dp"
+              android:height="108dp"
+              android:viewportWidth="108"
+              android:viewportHeight="108">
+              <path
+                  android:pathData="M34,24 L34,86"
+                  android:strokeColor="#E8E2D0"
+                  android:strokeWidth="5"
+                  android:strokeLineCap="round" />
+              <path
+                  android:pathData="M37,26 L80,26 L80,56 L37,56 Z"
+                  android:fillColor="#111111" />
+              <path
+                  android:pathData="M58,34 m-9,0 a9,8 0 1,0 18,0 a9,8 0 1,0 -18,0"
+                  android:fillColor="#F2EEE2" />
+              <path
+                  android:pathData="M54,33 m-2.4,0 a2.4,2.4 0 1,0 4.8,0 a2.4,2.4 0 1,0 -4.8,0"
+                  android:fillColor="#111111" />
+              <path
+                  android:pathData="M62,33 m-2.4,0 a2.4,2.4 0 1,0 4.8,0 a2.4,2.4 0 1,0 -4.8,0"
+                  android:fillColor="#111111" />
+              <path
+                  android:pathData="M49,47 L67,47"
+                  android:strokeColor="#F2EEE2"
+                  android:strokeWidth="4"
+                  android:strokeLineCap="round" />
+              <path
+                  android:pathData="M56,68 L72,80 L64,80 L58,74 L52,80 L44,80 Z"
+                  android:fillColor="#8B3A2E" />
+          </vector>
+          EOF_J
+
+          cat > app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml <<'EOF_K'
+          <?xml version="1.0" encoding="utf-8"?>
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@color/iconBg" />
+              <foreground android:drawable="@drawable/ic_launcher_foreground" />
+          </adaptive-icon>
+          EOF_K
+
+          cat > app/src/main/res/mipmap/ic_launcher.xml <<'EOF_L'
+          <?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="108dp"
+              android:height="108dp"
+              android:viewportWidth="108"
+              android:viewportHeight="108">
+              <path
+                  android:pathData="M0,0 h108 v108 h-108 z"
+                  android:fillColor="#0A2A44" />
+              <path
+                  android:pathData="M34,24 L34,86"
+                  android:strokeColor="#E8E2D0"
+                  android:strokeWidth="5"
+                  android:strokeLineCap="round" />
+              <path
+                  android:pathData="M37,26 L80,26 L80,56 L37,56 Z"
+                  android:fillColor="#111111" />
+              <path
+                  android:pathData="M58,34 m-9,0 a9,8 0 1,0 18,0 a9,8 0 1,0 -18,0"
+                  android:fillColor="#F2EEE2" />
+              <path
+                  android:pathData="M54,33 m-2.4,0 a2.4,2.4 0 1,0 4.8,0 a2.4,2.4 0 1,0 -4.8,0"
+                  android:fillColor="#111111" />
+              <path
+                  android:pathData="M62,33 m-2.4,0 a2.4,2.4 0 1,0 4.8,0 a2.4,2.4 0 1,0 -4.8,0"
+                  android:fillColor="#111111" />
+              <path
+                  android:pathData="M49,47 L67,47"
+                  android:strokeColor="#F2EEE2"
+                  android:strokeWidth="4"
+                  android:strokeLineCap="round" />
+              <path
+                  android:pathData="M56,68 L72,80 L64,80 L58,74 L52,80 L44,80 Z"
+                  android:fillColor="#8B3A2E" />
+          </vector>
+          EOF_L
+
+          cat > app/src/main/java/com/venice/corsario/MainActivity.java <<'EOF_M'
+          package com.venice.corsario;
+
+          import android.app.Activity;
+          import android.os.Bundle;
+          import android.view.View;
+          import android.view.WindowManager;
+
+          public class MainActivity extends Activity {
+
+              private GameView game;
+
+              @Override
+              protected void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                  game = new GameView(this);
+                  setContentView(game);
+                  hideSystemBars();
+              }
+
+              private void hideSystemBars() {
+                  getWindow().getDecorView().setSystemUiVisibility(
+                          View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                                  | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                                  | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                                  | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                                  | View.SYSTEM_UI_FLAG_FULLSCREEN
+                                  | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
+              }
+
+              @Override
+              public void onWindowFocusChanged(boolean hasFocus) {
+                  super.onWindowFocusChanged(hasFocus);
+                  if (hasFocus) {
+                      hideSystemBars();
+                  }
+              }
+
+              @Override
+              protected void onPause() {
+                  super.onPause();
+                  if (game != null) {
+                      game.pauseGame();
+                  }
+              }
+
+              @Override
+              protected void onResume() {
+                  super.onResume();
+                  if (game != null) {
+                      game.resumeGame();
+                  }
+              }
+          }
+          EOF_M
+
+          cat > app/src/main/java/com/venice/corsario/SeaShanty.java <<'EOF_N'
+          package com.venice.corsario;
+
+          import android.media.AudioAttributes;
+          import android.media.AudioFormat;
+          import android.media.AudioTrack;
+
+          public class SeaShanty {
+
+              private static final int RATE = 22050;
+              private static final int[] MEL = {
+                      62, 65, 69, 65, 62, 60, 62, 0,
+                      57, 60, 64, 60, 57, 55, 57, 0,
+                      62, 65, 69, 72, 69, 65, 62, 0,
+                      60, 62, 64, 62, 60, 57, 55, 0
+              };
+
+              private AudioTrack track;
+              private Thread thread;
+              private volatile boolean running;
+              private volatile float musicVol = 0.6f;
+
+              public void start() {
+                  if (running) {
+                      return;
+                  }
+                  running = true;
+                  int min = AudioTrack.getMinBufferSize(RATE,
+                          AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT);
+                  if (min <= 0) {
+                      min = 4096;
+                  }
+                  track = new AudioTrack.Builder()
+                          .setAudioAttributes(new AudioAttributes.Builder()
+                                  .setUsage(AudioAttributes.USAGE_GAME)
+                                  .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                                  .build())
+                          .setAudioFormat(new AudioFormat.Builder()
+                                  .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                                  .setSampleRate(RATE)
+                                  .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
+                                  .build())
+                          .setBufferSizeInBytes(min * 2)
+                          .setTransferMode(AudioTrack.MODE_STREAM)
+                          .build();
+                  track.play();
+                  thread = new Thread(new Runnable() {
+                      @Override
+                      public void run() {
+                          loop();
+                      }
+                  });
+                  thread.setPriority(Thread.MIN_PRIORITY);
+                  thread.start();
+              }
+
+              private void loop() {
+                  short[] buf = new short[2048];
+                  int idx = 0;
+                  double phase = 0;
+                  double bassPhase = 0;
+                  int noteLen = RATE / 4;
+                  int counter = 0;
+                  int note = MEL[0];
+                  int bass = 0;
+                  while (running) {
+                      for (int i = 0; i < buf.length; i++) {
+                          if (counter >= noteLen) {
+                              counter = 0;
+                              idx = (idx + 1) % MEL.length;
+                              note = MEL[idx];
+                              bass = (idx % 4 == 0) ? MEL[idx] - 24 : 0;
+                          }
+                          counter++;
+                          float v = 0;
+                          if (note > 0) {
+                              phase += 2 * Math.PI * midi(note) / RATE;
+                              if (phase > 2 * Math.PI) {
+                                  phase -= 2 * Math.PI;
+                              }
+                              double env = 1.0 - (double) counter / noteLen;
+                              v += (float) (Math.sin(phase) * 0.5 + Math.sin(phase * 2) * 0.18) * (float) env;
+                          }
+                          if (bass > 0) {
+                              bassPhase += 2 * Math.PI * midi(bass) / RATE;
+                              if (bassPhase > 2 * Math.PI) {
+                                  bassPhase -= 2 * Math.PI;
+                              }
+                              v += (float) Math.sin(bassPhase) * 0.22f;
+                          }
+                          buf[i] = (short) (v * 5200 * musicVol);
+                      }
+                      if (track != null) {
+                          try {
+                              track.write(buf, 0, buf.length);
+                          } catch (Exception e) {
+                              break;
+                          }
+                      }
+                  }
+              }
+
+              private static double midi(int n) {
+                  return 440.0 * Math.pow(2, (n - 69) / 12.0);
+              }
+
+              public void setVolume(float v) {
+                  musicVol = v;
+              }
+
+              public void stop() {
+                  running = false;
+                  try {
+                      if (thread != null) {
+                          thread.join(300);
+                      }
+                  } catch (Exception e) {
+                      // ignore
+                  }
+                  if (track != null) {
+                      try {
+                          track.stop();
+                          track.release();
+                      } catch (Exception e) {
+                          // ignore
+                      }
+                      track = null;
+                  }
+              }
+
+              public static void sfx(final float vol, final int kind) {
+                  if (vol <= 0.02f) {
+                      return;
+                  }
+                  new Thread(new Runnable() {
+                      @Override
+                      public void run() {
+                          try {
+                              int len = kind == 0 ? 5000 : 2600;
+                              short[] b = new short[len];
+                              for (int i = 0; i < len; i++) {
+                                  double t = (double) i / RATE;
+                                  double env = Math.pow(1.0 - (double) i / len, kind == 0 ? 1.6 : 2.4);
+                                  double v;
+                                  if (kind == 0) {
+                                      v = (Math.random() * 2 - 1) * 0.9 + Math.sin(2 * Math.PI * 70 * t) * 0.5;
+                                  } else if (kind == 1) {
+                                      v = Math.random() * 2 - 1;
+                                  } else {
+                                      double f = 880 + Math.sin(t * 40) * 220;
+                                      v = Math.sin(2 * Math.PI * f * t) * 0.6;
+                                  }
+                                  b[i] = (short) (v * env * 6000 * vol);
+                              }
+                              AudioTrack at = new AudioTrack.Builder()
+                                      .setAudioAttributes(new AudioAttributes.Builder()
+                                              .setUsage(AudioAttributes.USAGE_GAME)
+                                              .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                                              .build())
+                                      .setAudioFormat(new AudioFormat.Builder()
+                                              .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                                              .setSampleRate(RATE)
+                                              .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
+                                              .build())
+                                      .setBufferSizeInBytes(len * 2)
+                                      .setTransferMode(AudioTrack.MODE_STATIC)
+                                      .build();
+                              at.write(b, 0, len);
+                              at.play();
+                              Thread.sleep(len * 1000L / RATE + 120);
+                              at.release();
+                          } catch (Exception e) {
+                              // ignore
+                          }
+                      }
+                  }).start();
+              }
+          }
+          EOF_N
+
+          cat > app/src/main/java/com/venice/corsario/GameView.java <<'EOF_O'
+          package com.venice.corsario;
+
+          import android.content.Context;
+          import android.content.SharedPreferences;
+          import android.graphics.Canvas;
+          import android.graphics.Paint;
+          import android.graphics.Path;
+          import android.graphics.RectF;
+          import android.os.Handler;
+          import android.os.Looper;
+          import android.view.MotionEvent;
+          import android.view.View;
+
+          import java.util.ArrayList;
+          import java.util.List;
+          import java.util.Random;
+
+          public class GameView extends View {
+
+              private static final int W = 256;
+              private static final int H = 256;
+              private static final float TS = 48f;
+
+              private static final byte DEEP = 0;
+              private static final byte SEA = 1;
+              private static final byte SHALLOW = 2;
+              private static final byte SAND = 3;
+              private static final byte GRASS = 4;
+              private static final byte ROCK = 5;
+              private static final byte PORT = 6;
+
+              private static final int ST_START = 0;
+              private static final int ST_PLAY = 1;
+              private static final int ST_PORT = 2;
+              private static final int ST_MAP = 3;
+              private static final int ST_SETTINGS = 4;
+              private static final int ST_DEAD = 5;
+
+              private static final String[] SHIP_NAME = {"Balandra", "Goleta", "Bergantín", "Galeón"};
+              private static final float[] SHIP_HULL = {70f, 120f, 200f, 320f};
+              private static final float[] SHIP_SPEED = {1f, 0.86f, 0.72f, 0.58f};
+              private static final int[] SHIP_CANNONS = {2, 4, 7, 11};
+              private static final int[] SHIP_CARGO = {40, 85, 160, 280};
+              private static final int[] SHIP_CREW = {6, 12, 20, 34};
+              private static final int[] SHIP_PRICE = {0, 900, 2600, 7200};
+
+              private static final String[] GOODS = {"Pescado", "Ron", "Especia", "Plata"};
+              private static final int[] GOODS_BASE = {8, 22, 45, 90};
+
+              private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+              private final Paint tp = new Paint(Paint.ANTI_ALIAS_FLAG);
+              private final Path path = new Path();
+              private final RectF rr = new RectF();
+              private final Handler handler = new Handler(Looper.getMainLooper());
+              private final SharedPreferences prefs;
+              private final SeaShanty shanty = new SeaShanty();
+              private final Random rnd = new Random();
+
+              private final byte[] map = new byte[W * H];
+              private final List<Ship> enemies = new ArrayList<>();
+              private final List<Wreck> wrecks = new ArrayList<>();
+              private final List<Ball> balls = new ArrayList<>();
+              private final List<Spark> sparks = new ArrayList<>();
+              private final List<Port> ports = new ArrayList<>();
+              private final Ship player = new Ship();
+
+              private final float[] portBtns = new float[4];
+              private final float[] settingsBtns = new float[6];
+
+              private int state = ST_START;
+              private boolean paused = false;
+              private boolean loopOn = false;
+              private long lastMs = 0;
+
+              private float camX = 0f;
+              private float camY = 0f;
+              private final float zoom = 1f;
+              private float time = 0f;
+              private float dayT = 0.28f;
+              private float stormT = 0f;
+              private boolean storm = false;
+
+              private float gold = 120f;
+              private float food = 30f;
+              private float water = 30f;
+              private float morale = 1f;
+              private int ammo = 24;
+              private final int[] cargo = new int[4];
+              private int cargoUsed = 0;
+
+              private boolean anchored = false;
+
+              private boolean fishing = false;
+              private float fishMark = 0f;
+              private float fishDir = 1f;
+              private float fishZone = 0.5f;
+              private float fishZoneW = 0.18f;
+
+              private Wreck nearWreck = null;
+              private Port nearPort = null;
+              private float dockCd = 0f;
+              private float spawnT = 8f;
+              private float toast = 0f;
+              private String toastText = "";
+
+              private float hudScale = 1f;
+              private float hudAlpha = 1f;
+              private int quality = 2;
+              private float volMusic = 0.55f;
+              private float volSfx = 0.8f;
+
+              private float lx = 0f;
+              private float ly = 0f;
+              private float rx = 0f;
+              private float ry = 0f;
+              private int leftPtr = -1;
+              private int rightPtr = -1;
+              private float lBaseX = 0f;
+              private float lBaseY = 0f;
+              private float rBaseX = 0f;
+              private float rBaseY = 0f;
+              private float stickR = 60f;
+              private float bAx = 0f;
+              private float bAy = 0f;
+              private float bBx = 0f;
+              private float bBy = 0f;
+              private float bXx = 0f;
+              private float bXy = 0f;
+              private float bYx = 0f;
+              private float bYy = 0f;
+              private float bR = 26f;
+              private float bStartX = 0f;
+              private float bStartY = 0f;
+
+              private int dragSlider = -1;
+
+              private final Runnable ticker = new Runnable() {
+                  @Override
+                  public void run() {
+                      loopOn = false;
+                      tick();
+                      if (!loopOn) {
+                          loopOn = true;
+                          handler.postDelayed(this, 16);
+                      }
+                  }
+              };
+
+              private static class Ship {
+                  float x;
+                  float y;
+                  float ang;
+                  float vel;
+                  float hull;
+                  float hullMax;
+                  int type;
+                  int crew;
+                  boolean enemy;
+                  float fireCd;
+                  boolean alive = true;
+              }
+
+              private static class Wreck {
+                  float x;
+                  float y;
+                  int hits;
+                  int cargoKind;
+                  int cargoAmt;
+                  boolean done;
+              }
+
+              private static class Ball {
+                  float x;
+                  float y;
+                  float vx;
+                  float vy;
+                  float life;
+                  boolean enemy;
+              }
+
+              private static class Spark {
+                  float x;
+                  float y;
+                  float vx;
+                  float vy;
+                  float life;
+                  float size;
+                  int color;
+              }
+
+              private static class Port {
+                  float x;
+                  float y;
+                  String name;
+                  float[] mult = new float[4];
+                  int stockAmmo;
+              }
+
+              public GameView(Context context) {
+                  super(context);
+                  prefs = context.getSharedPreferences("corsario", Context.MODE_PRIVATE);
+                  quality = prefs.getInt("q", 2);
+                  volMusic = prefs.getFloat("vm", 0.55f);
+                  volSfx = prefs.getFloat("vs", 0.8f);
+                  hudScale = prefs.getFloat("hs", 1f);
+                  hudAlpha = prefs.getFloat("ha", 1f);
+                  setBackgroundColor(0xFF05080C);
+                  tp.setTextAlign(Paint.Align.CENTER);
+                  buildWorld();
+              }
+
+              private void buildWorld() {
+                  long seed = System.nanoTime();
+                  rnd.setSeed(seed);
+                  float[] f = new float[W * H];
+                  for (int o = 0; o < 4; o++) {
+                      int step = 40 >> o;
+                      if (step < 3) {
+                          step = 3;
+                      }
+                      int gw = W / step + 3;
+                      int gh = H / step + 3;
+                      float[] g = new float[gw * gh];
+                      for (int i = 0; i < g.length; i++) {
+                          g[i] = rnd.nextFloat();
+                      }
+                      float amp = 0.55f / (o + 1);
+                      for (int y = 0; y < H; y++) {
+                          for (int x = 0; x < W; x++) {
+                              float fx = (float) x / step;
+                              float fy = (float) y / step;
+                              int x0 = (int) fx;
+                              int y0 = (int) fy;
+                              float tx = fx - x0;
+                              float ty = fy - y0;
+                              if (x0 > gw - 2) {
+                                  x0 = gw - 2;
+                              }
+                              if (y0 > gh - 2) {
+                                  y0 = gh - 2;
+                              }
+                              float a = g[y0 * gw + x0];
+                              float b = g[y0 * gw + x0 + 1];
+                              float c = g[(y0 + 1) * gw + x0];
+                              float d = g[(y0 + 1) * gw + x0 + 1];
+                              float v = (a * (1 - tx) + b * tx) * (1 - ty) + (c * (1 - tx) + d * tx) * ty;
+                              f[y * W + x] += v * amp;
+                          }
+                      }
+                  }
+                  float mn = 1e9f;
+                  float mx = -1e9f;
+                  for (int i = 0; i < f.length; i++) {
+                      if (f[i] < mn) {
+                          mn = f[i];
+                      }
+                      if (f[i] > mx) {
+                          mx = f[i];
+                      }
+                  }
+                  float span = Math.max(0.0001f, mx - mn);
+                  for (int y = 0; y < H; y++) {
+                      for (int x = 0; x < W; x++) {
+                          int i = y * W + x;
+                          float v = (f[i] - mn) / span;
+                          float ex = Math.min(x, W - 1 - x) / 26f;
+                          float ey = Math.min(y, H - 1 - y) / 26f;
+                          v *= Math.min(1f, Math.min(ex, ey));
+                          byte t;
+                          if (v > 0.78f) {
+                              t = ROCK;
+                          } else if (v > 0.70f) {
+                              t = GRASS;
+                          } else if (v > 0.63f) {
+                              t = SAND;
+                          } else if (v > 0.56f) {
+                              t = SHALLOW;
+                          } else if (v > 0.44f) {
+                              t = SEA;
+                          } else {
+                              t = DEEP;
+                          }
+                          map[i] = t;
+                      }
+                  }
+                  String[] names = {"Puerto Sirena", "Bahía Negra", "San Tiburcio", "Puerto Hueso",
+                          "Cala Maldita", "Vieja Rada", "Puerto Farol", "Ensenada Cruel"};
+                  int placed = 0;
+                  int guard = 0;
+                  while (placed < names.length && guard < 40000) {
+                      guard++;
+                      int x = 12 + rnd.nextInt(W - 24);
+                      int y = 12 + rnd.nextInt(H - 24);
+                      if (map[y * W + x] != SAND) {
+                          continue;
+                      }
+                      boolean near = false;
+                      for (Port o : ports) {
+                          if (Math.abs(o.x - x * TS) < 900 && Math.abs(o.y - y * TS) < 900) {
+                              near = true;
+                              break;
+                          }
+                      }
+                      if (near) {
+                          continue;
+                      }
+                      Port pt = new Port();
+                      pt.x = x * TS;
+                      pt.y = y * TS;
+                      pt.name = names[placed];
+                      for (int k = 0; k < 4; k++) {
+                          pt.mult[k] = 0.65f + rnd.nextFloat() * 0.9f;
+                      }
+                      pt.stockAmmo = 60 + rnd.nextInt(120);
+                      ports.add(pt);
+                      placed++;
+                  }
+                  if (ports.isEmpty()) {
+                      Port pt = new Port();
+                      pt.x = W * TS / 2f;
+                      pt.y = H * TS / 2f;
+                      pt.name = "Rada Perdida";
+                      for (int k = 0; k < 4; k++) {
+                          pt.mult[k] = 1f;
+                      }
+                      pt.stockAmmo = 100;
+                      ports.add(pt);
+                  }
+                  for (int i = 0; i < 26; i++) {
+                      Wreck w = new Wreck();
+                      w.x = 200 + rnd.nextFloat() * (W * TS - 400);
+                      w.y = 200 + rnd.nextFloat() * (H * TS - 400);
+                      w.cargoKind = 1 + rnd.nextInt(3);
+                      w.cargoAmt = 2 + rnd.nextInt(6);
+                      wrecks.add(w);
+                  }
+                  resetPlayer();
+              }
+
+              private void resetPlayer() {
+                  player.type = 0;
+                  player.hullMax = SHIP_HULL[0];
+                  player.hull = player.hullMax;
+                  player.crew = 5;
+                  player.ang = 0;
+                  player.vel = 0;
+                  player.enemy = false;
+                  Port start = ports.get(0);
+                  player.x = start.x;
+                  player.y = start.y + 140;
+                  camX = player.x;
+                  camY = player.y;
+                  gold = 120f;
+                  food = 30f;
+                  water = 30f;
+                  morale = 1f;
+                  ammo = 24;
+                  cargoUsed = 0;
+                  for (int i = 0; i < 4; i++) {
+                      cargo[i] = 0;
+                  }
+                  enemies.clear();
+                  balls.clear();
+                  sparks.clear();
+                  dayT = 0.28f;
+                  storm = false;
+                  stormT = 40f;
+                  anchored = false;
+                  fishing = false;
+              }
+
+              private byte tileAt(int tx, int ty) {
+                  if (tx < 0 || ty < 0 || tx >= W || ty >= H) {
+                      return DEEP;
+                  }
+                  return map[ty * W + tx];
+              }
+
+              private byte tileAtWorld(float x, float y) {
+                  return tileAt((int) (x / TS), (int) (y / TS));
+              }
+
+              private boolean isWater(byte t) {
+                  return t == DEEP || t == SEA || t == SHALLOW;
+              }
+
+              public void pauseGame() {
+                  paused = true;
+                  handler.removeCallbacks(ticker);
+                  loopOn = false;
+                  shanty.stop();
+              }
+
+              public void resumeGame() {
+                  paused = false;
+                  lastMs = 0;
+                  shanty.setVolume(volMusic * 0.7f);
+                  shanty.start();
+                  loopOn = false;
+                  handler.removeCallbacks(ticker);
+                  handler.postDelayed(ticker, 16);
+              }
+
+              @Override
+              protected void onDetachedFromWindow() {
+                  super.onDetachedFromWindow();
+                  handler.removeCallbacks(ticker);
+                  shanty.stop();
+              }
+
+              private void tick() {
+                  long now = System.currentTimeMillis();
+                  if (lastMs == 0) {
+                      lastMs = now;
+                  }
+                  float dt = (now - lastMs) / 1000f;
+                  lastMs = now;
+                  if (dt > 0.08f) {
+                      dt = 0.08f;
+                  }
+                  if (state == ST_PLAY) {
+                      update(dt);
+                  } else {
+                      time += dt;
+                  }
+                  invalidate();
+              }
+
+              private void update(float dt) {
+                  time += dt;
+                  dayT += dt / 260f;
+                  if (dayT > 1f) {
+                      dayT -= 1f;
+                  }
+                  stormT -= dt;
+                  if (stormT <= 0) {
+                      storm = !storm;
+                      stormT = storm ? 26f + rnd.nextFloat() * 22f : 55f + rnd.nextFloat() * 60f;
+                  }
+                  if (dockCd > 0) {
+                      dockCd -= dt;
+                  }
+                  if (toast > 0) {
+                      toast -= dt;
+                  }
+
+                  float speedMul = SHIP_SPEED[player.type] * (0.45f + morale * 0.55f);
+                  if (storm) {
+                      speedMul *= 1.12f;
+                  }
+                  if (anchored) {
+                      speedMul *= 0.08f;
+                  }
+                  float target = ly * 120f * speedMul;
+                  player.vel += (target - player.vel) * Math.min(1f, dt * 1.8f);
+                  player.ang += lx * dt * 1.7f * (0.35f + Math.abs(player.vel) / 120f);
+
+                  float nx = player.x + (float) Math.cos(player.ang) * player.vel * dt;
+                  float ny = player.y + (float) Math.sin(player.ang) * player.vel * dt;
+                  byte t = tileAtWorld(nx, ny);
+                  if (t == ROCK || t == GRASS || t == SAND || t == PORT) {
+                      if (player.vel > 30) {
+                          damage(24f * dt);
+                          shanty.sfx(volSfx * 0.4f, 1);
+                      }
+                      player.vel *= 0.35f;
+                  } else if (t == SHALLOW) {
+                      player.vel *= 0.72f;
+                  }
+                  player.x = Math.max(TS, Math.min(W * TS - TS, nx));
+                  player.y = Math.max(TS, Math.min(H * TS - TS, ny));
+
+                  camX += (player.x - camX) * Math.min(1f, dt * 4f);
+                  camY += (player.y - camY) * Math.min(1f, dt * 4f);
+
+                  anchored = Math.abs(player.vel) < 8f;
+
+                  consume(dt);
+
+                  for (int i = sparks.size() - 1; i >= 0; i--) {
+                      Spark s = sparks.get(i);
+                      s.life -= dt;
+                      s.x += s.vx * dt;
+                      s.y += s.vy * dt;
+                      s.vy += 90f * dt;
+                      if (s.life <= 0) {
+                          sparks.remove(i);
+                      }
+                  }
+                  if (quality > 0 && Math.abs(player.vel) > 25 && rnd.nextInt(3) == 0) {
+                      Spark s = new Spark();
+                      s.x = player.x - (float) Math.cos(player.ang) * 22f;
+                      s.y = player.y - (float) Math.sin(player.ang) * 22f;
+                      s.vx = -player.vel * 0.2f + (rnd.nextFloat() - 0.5f) * 20f;
+                      s.vy = (rnd.nextFloat() - 0.5f) * 20f;
+                      s.life = 0.7f;
+                      s.size = 3f + rnd.nextFloat() * 3f;
+                      s.color = 0x88FFFFFF;
+                      sparks.add(s);
+                  }
+
+                  updateBalls(dt);
+                  updateEnemies(dt);
+                  updatePorts();
+                  updateWrecks();
+                  updateFish(dt);
+
+                  spawnT -= dt;
+                  if (spawnT <= 0 && enemies.size() < 3) {
+                      spawnT = 14f + rnd.nextFloat() * 12f;
+                      spawnEnemy();
+                  }
+
+                  if (player.hull <= 0f) {
+                      state = ST_DEAD;
+                      shanty.sfx(volSfx, 1);
+                  }
+              }
+
+              private void consume(float dt) {
+                  int crew = Math.max(1, player.crew);
+                  food -= dt * crew * 0.035f;
+                  water -= dt * crew * 0.045f;
+                  if (food < 0f) {
+                      food = 0f;
+                      morale -= dt * 0.06f;
+                  }
+                  if (water < 0f) {
+                      water = 0f;
+                      morale -= dt * 0.09f;
+                  }
+                  if (food > 0f && water > 0f) {
+                      morale = Math.min(1f, morale + dt * 0.02f);
+                  }
+                  if (morale <= 0f) {
+                      morale = 0f;
+                      if (rnd.nextInt(100) < 1) {
+                          player.crew--;
+                          if (player.crew <= 0) {
+                              state = ST_DEAD;
+                          }
+                      }
+                  }
+                  if (storm) {
+                      damage(dt * 2.2f);
+                      water = Math.min(water + dt * 4f, 60f);
+                  }
+              }
+
+              private void damage(float d) {
+                  player.hull -= d;
+                  if (player.hull < 0f) {
+                      player.hull = 0f;
+                  }
+              }
+
+              private void spawnEnemy() {
+                  int tries = 0;
+                  while (tries++ < 40) {
+                      float a = rnd.nextFloat() * 6.28f;
+                      float d = 900 + rnd.nextFloat() * 700;
+                      float x = player.x + (float) Math.cos(a) * d;
+                      float y = player.y + (float) Math.sin(a) * d;
+                      if (!isWater(tileAtWorld(x, y))) {
+                          continue;
+                      }
+                      Ship s = new Ship();
+                      s.enemy = true;
+                      s.type = rnd.nextInt(3);
+                      s.hullMax = SHIP_HULL[s.type] * 0.8f;
+                      s.hull = s.hullMax;
+                      s.crew = 4;
+                      s.x = x;
+                      s.y = y;
+                      s.ang = rnd.nextFloat() * 6.28f;
+                      enemies.add(s);
+                      return;
+                  }
+              }
+
+              private void updateEnemies(float dt) {
+                  for (int i = enemies.size() - 1; i >= 0; i--) {
+                      Ship s = enemies.get(i);
+                      if (!s.alive) {
+                          enemies.remove(i);
+                          continue;
+                      }
+                      float dx = player.x - s.x;
+                      float dy = player.y - s.y;
+                      float dist = (float) Math.sqrt(dx * dx + dy * dy);
+                      float want = (float) Math.atan2(dy, dx);
+                      float diff = want - s.ang;
+                      while (diff > Math.PI) {
+                          diff -= 6.2832f;
+                      }
+                      while (diff < -Math.PI) {
+                          diff += 6.2832f;
+                      }
+                      s.ang += Math.max(-1.2f * dt, Math.min(1.2f * dt, diff));
+                      float spd = SHIP_SPEED[s.type] * 70f;
+                      if (dist < 260f) {
+                          spd *= 0.4f;
+                      }
+                      float mx = s.x + (float) Math.cos(s.ang) * spd * dt;
+                      float my = s.y + (float) Math.sin(s.ang) * spd * dt;
+                      if (isWater(tileAtWorld(mx, my))) {
+                          s.x = mx;
+                          s.y = my;
+                      } else {
+                          s.ang += dt * 2f;
+                      }
+                      s.fireCd -= dt;
+                      if (dist < 380f && s.fireCd <= 0f) {
+                          s.fireCd = 2.4f + rnd.nextFloat();
+                          fireBroadside(s.x, s.y, s.ang, true, 1 + s.type);
+                      }
+                      if (dist > 2200f) {
+                          enemies.remove(i);
+                      }
+                  }
+              }
+
+              private void updateBalls(float dt) {
+                  for (int i = balls.size() - 1; i >= 0; i--) {
+                      Ball b = balls.get(i);
+                      b.x += b.vx * dt;
+                      b.y += b.vy * dt;
+                      b.life -= dt;
+                      boolean hit = false;
+                      if (b.enemy) {
+                          if (Math.hypot(b.x - player.x, b.y - player.y) < 34f) {
+                              damage(6f + rnd.nextFloat() * 6f);
+                              shanty.sfx(volSfx * 0.5f, 1);
+                              hit = true;
+                          }
+                      } else {
+                          for (Ship s : enemies) {
+                              if (Math.hypot(b.x - s.x, b.y - s.y) < 32f) {
+                                  s.hull -= 9f + rnd.nextFloat() * 7f;
+                                  if (s.hull <= 0f) {
+                                      s.alive = false;
+                                      gold += 30 + s.type * 40;
+                                      toastText = "Hundido: +" + (30 + s.type * 40) + " de oro";
+                                      toast = 2.4f;
+                                  }
+                                  hit = true;
+                                  break;
+                              }
+                          }
+                      }
+                      if (hit || b.life <= 0f || !isWater(tileAtWorld(b.x, b.y))) {
+                          for (int k = 0; k < 4; k++) {
+                              Spark s = new Spark();
+                              s.x = b.x;
+                              s.y = b.y;
+                              s.vx = (rnd.nextFloat() - 0.5f) * 90f;
+                              s.vy = -rnd.nextFloat() * 90f;
+                              s.life = 0.45f;
+                              s.size = 2.5f;
+                              s.color = 0xCCDDEAF2;
+                              sparks.add(s);
+                          }
+                          balls.remove(i);
+                      }
+                  }
+              }
+
+              private void fireBroadside(float x, float y, float ang, boolean enemy, int count) {
+                  for (int side = -1; side <= 1; side += 2) {
+                      for (int i = 0; i < count; i++) {
+                          Ball b = new Ball();
+                          b.enemy = enemy;
+                          b.x = x + (float) Math.cos(ang + side * 1.5708f) * 26f;
+                          b.y = y + (float) Math.sin(ang + side * 1.5708f) * 26f;
+                          float a = ang + side * 1.5708f + (rnd.nextFloat() - 0.5f) * 0.22f;
+                          b.vx = (float) Math.cos(a) * 330f;
+                          b.vy = (float) Math.sin(a) * 330f;
+                          b.life = 1.6f;
+                          balls.add(b);
+                      }
+                  }
+              }
+
+              private void updatePorts() {
+                  nearPort = null;
+                  for (Port pt : ports) {
+                      if (Math.hypot(pt.x - player.x, pt.y - player.y) < 190f) {
+                          nearPort = pt;
+                          break;
+                      }
+                  }
+              }
+
+              private void updateWrecks() {
+                  nearWreck = null;
+                  for (Wreck w : wrecks) {
+                      if (!w.done && Math.hypot(w.x - player.x, w.y - player.y) < 130f) {
+                          nearWreck = w;
+                          break;
+                      }
+                  }
+              }
+
+              private void updateFish(float dt) {
+                  if (!fishing) {
+                      return;
+                  }
+                  fishMark += fishDir * dt * 0.9f;
+                  if (fishMark > 1f) {
+                      fishMark = 1f;
+                      fishDir = -1f;
+                  }
+                  if (fishMark < 0f) {
+                      fishMark = 0f;
+                      fishDir = 1f;
+                  }
+              }
+
+              private void doAction() {
+                  if (fishing) {
+                      if (Math.abs(fishMark - fishZone) < fishZoneW / 2f) {
+                          int n = 3 + rnd.nextInt(4);
+                          food = Math.min(99f, food + n);
+                          morale = Math.min(1f, morale + 0.1f);
+                          toastText = "Pescado +" + n;
+                          toast = 2f;
+                          shanty.sfx(volSfx, 2);
+                      } else {
+                          toastText = "Se escapó";
+                          toast = 1.6f;
+                          shanty.sfx(volSfx * 0.5f, 1);
+                      }
+                      fishing = false;
+                      return;
+                  }
+                  if (nearWreck != null) {
+                      nearWreck.hits++;
+                      shanty.sfx(volSfx * 0.6f, 1);
+                      if (rnd.nextInt(4) == 0) {
+                          damage(3f);
+                      }
+                      if (nearWreck.hits >= 5) {
+                          nearWreck.done = true;
+                          int kind = nearWreck.cargoKind;
+                          int amt = nearWreck.cargoAmt;
+                          int free = SHIP_CARGO[player.type] - cargoUsed;
+                          int take = Math.min(free, amt);
+                          cargo[kind] += take;
+                          cargoUsed += take;
+                          gold += 20 + rnd.nextInt(60);
+                          toastText = "Botín: " + take + " " + GOODS[kind];
+                          toast = 2.6f;
+                          shanty.sfx(volSfx, 2);
+                      }
+                      return;
+                  }
+                  if (nearPort != null) {
+                      if (dockCd <= 0f) {
+                          state = ST_PORT;
+                          shanty.sfx(volSfx * 0.7f, 2);
+                      }
+                      return;
+                  }
+                  byte t = tileAtWorld(player.x, player.y);
+                  if (anchored && (t == DEEP || t == SEA)) {
+                      fishing = true;
+                      fishMark = 0f;
+                      fishDir = 1f;
+                      fishZone = 0.15f + rnd.nextFloat() * 0.7f;
+                      fishZoneW = 0.20f - player.type * 0.02f;
+                  }
+              }
+
+              private void fire() {
+                  if (ammo <= 0) {
+                      toastText = "Sin munición";
+                      toast = 1.6f;
+                      return;
+                  }
+                  ammo--;
+                  fireBroadside(player.x, player.y, player.ang, false,
+                          Math.max(1, SHIP_CANNONS[player.type] / 2));
+                  shanty.sfx(volSfx, 0);
+                  for (int i = 0; i < 6; i++) {
+                      Spark s = new Spark();
+                      s.x = player.x;
+                      s.y = player.y;
+                      s.vx = (rnd.nextFloat() - 0.5f) * 70f;
+                      s.vy = -rnd.nextFloat() * 50f;
+                      s.life = 0.6f;
+                      s.size = 4f;
+                      s.color = 0x99BBBBBB;
+                      sparks.add(s);
+                  }
+              }
+
+              private void buy(int what) {
+                  if (nearPort == null) {
+                      return;
+                  }
+                  if (what == 0) {
+                      float cost = (player.hullMax - player.hull) * 1.6f;
+                      if (cost <= 0.5f) {
+                          toastText = "El casco está intacto";
+                          toast = 1.6f;
+                      } else if (gold >= cost) {
+                          gold -= cost;
+                          player.hull = player.hullMax;
+                          shanty.sfx(volSfx, 2);
+                          toastText = "Casco reparado";
+                          toast = 2f;
+                      } else {
+                          toastText = "Falta oro";
+                          toast = 1.6f;
+                      }
+                  } else if (what == 1) {
+                      if (gold >= 12f && nearPort.stockAmmo > 0) {
+                          gold -= 12f;
+                          ammo += 10;
+                          nearPort.stockAmmo -= 10;
+                          shanty.sfx(volSfx, 2);
+                      } else {
+                          toastText = "Sin existencias o sin oro";
+                          toast = 1.6f;
+                      }
+                  } else if (what == 2) {
+                      if (gold >= 8f) {
+                          gold -= 8f;
+                          water = Math.min(99f, water + 20f);
+                          shanty.sfx(volSfx, 2);
+                      } else {
+                          toastText = "Falta oro";
+                          toast = 1.6f;
+                      }
+                  } else if (what == 3) {
+                      if (gold >= 25f && player.crew < SHIP_CREW[player.type]) {
+                          gold -= 25f;
+                          player.crew++;
+                          shanty.sfx(volSfx, 2);
+                      } else {
+                          toastText = "Falta oro o tripulación completa";
+                          toast = 1.6f;
+                      }
+                  } else if (what >= 4 && what <= 7) {
+                      int k = what - 4;
+                      if (cargo[k] > 0) {
+                          float price = GOODS_BASE[k] * nearPort.mult[k];
+                          gold += cargo[k] * price;
+                          toastText = "Vendido por " + (int) (cargo[k] * price);
+                          toast = 2f;
+                          cargoUsed -= cargo[k];
+                          cargo[k] = 0;
+                          shanty.sfx(volSfx, 2);
+                      }
+                  } else if (what == 8) {
+                      int nt = player.type + 1;
+                      if (nt < 4 && gold >= SHIP_PRICE[nt]) {
+                          gold -= SHIP_PRICE[nt];
+                          player.type = nt;
+                          player.hullMax = SHIP_HULL[nt];
+                          player.hull = player.hullMax;
+                          shanty.sfx(volSfx, 2);
+                          toastText = "Ahora navegas en un " + SHIP_NAME[nt];
+                          toast = 2.4f;
+                      } else {
+                          toastText = "Falta oro";
+                          toast = 1.6f;
+                      }
+                  } else if (what == 9) {
+                      state = ST_PLAY;
+                      dockCd = 1.2f;
+                  }
+              }
+
+              private void saveSettings() {
+                  prefs.edit()
+                          .putInt("q", quality)
+                          .putFloat("vm", volMusic)
+                          .putFloat("vs", volSfx)
+                          .putFloat("hs", hudScale)
+                          .putFloat("ha", hudAlpha)
+                          .apply();
+                  shanty.setVolume(volMusic * 0.7f);
+              }
+
+              private float nightAlpha() {
+                  float d = dayT;
+                  if (d > 0.5f) {
+                      return (d - 0.5f) * 1.4f;
+                  }
+                  return (0.5f - d) * 1.2f;
+              }
+
+              @Override
+              protected void onDraw(Canvas c) {
+                  float w = getWidth();
+                  float h = getHeight();
+                  c.drawColor(0xFF05080C);
+
+                  if (state == ST_START) {
+                      drawStart(c, w, h);
+                      return;
+                  }
+
+                  c.save();
+                  c.translate(w / 2f, h / 2f);
+                  float z = zoom * (1f - player.type * 0.06f);
+                  c.scale(z, z);
+                  c.translate(-camX, -camY);
+                  drawWorld(c, z);
+                  c.restore();
+
+                  drawNight(c, w, h);
+                  drawHud(c, w, h);
+
+                  if (state == ST_PLAY) {
+                      drawSticks(c, w, h);
+                      drawButtons(c, w, h);
+                      drawPrompts(c, w, h);
+                  }
+                  if (state == ST_MAP) {
+                      drawMap(c, w, h);
+                  }
+                  if (state == ST_PORT) {
+                      drawPort(c, w, h);
+                  }
+                  if (state == ST_SETTINGS) {
+                      drawSettings(c, w, h);
+                  }
+                  if (state == ST_DEAD) {
+                      drawDead(c, w, h);
+                  }
+                  if (toast > 0f) {
+                      tp.setColor(0xFFFFFFFF);
+                      tp.setTextSize(15f * hudScale);
+                      tp.setAlpha((int) (Math.min(1f, toast) * 255));
+                      c.drawText(toastText, w / 2f, h * 0.16f, tp);
+                      tp.setAlpha(255);
+                  }
+              }
+
+              private void drawWorld(Canvas c, float z) {
+                  int t0x = (int) ((camX - getWidth() / 2f / z) / TS) - 1;
+                  int t1x = (int) ((camX + getWidth() / 2f / z) / TS) + 1;
+                  int t0y = (int) ((camY - getHeight() / 2f / z) / TS) - 1;
+                  int t1y = (int) ((camY + getHeight() / 2f / z) / TS) + 1;
+
+                  for (int ty = t0y; ty <= t1y; ty++) {
+                      for (int tx = t0x; tx <= t1x; tx++) {
+                          byte t = tileAt(tx, ty);
+                          int col;
+                          if (t == DEEP) {
+                              col = 0xFF0A2236;
+                          } else if (t == SEA) {
+                              col = 0xFF0F3550;
+                          } else if (t == SHALLOW) {
+                              col = 0xFF1A607E;
+                          } else if (t == SAND) {
+                              col = 0xFFCBB47C;
+                          } else if (t == GRASS) {
+                              col = 0xFF416B33;
+                          } else if (t == ROCK) {
+                              col = 0xFF6A6558;
+                          } else {
+                              col = 0xFF9C7A46;
+                          }
+                          p.setColor(col);
+                          c.drawRect(tx * TS, ty * TS, tx * TS + TS + 0.5f, ty * TS + TS + 0.5f, p);
+                      }
+                  }
+
+                  if (quality > 0) {
+                      p.setStyle(Paint.Style.STROKE);
+                      p.setStrokeWidth(1.6f);
+                      p.setColor(0x33BFE6FF);
+                      int step = quality > 1 ? 1 : 2;
+                      for (int ty = t0y; ty <= t1y; ty += step) {
+                          for (int tx = t0x; tx <= t1x; tx += step) {
+                              byte t = tileAt(tx, ty);
+                              if (!isWater(t) || t == SHALLOW) {
+                                  continue;
+                              }
+                              float ph = (float) Math.sin(time * 1.7f + tx * 0.7f + ty * 1.3f);
+                              float ox = ph * 5f;
+                              float x = tx * TS + 10f + ox;
+                              float y = ty * TS + 20f + (ty % 3) * 6f;
+                              c.drawLine(x, y, x + 14f, y, p);
+                          }
+                      }
+                      p.setStyle(Paint.Style.FILL);
+                  }
+
+                  for (Port pt : ports) {
+                      drawPortMark(c, pt);
+                  }
+                  for (Wreck wr : wrecks) {
+                      if (wr.done) {
+                          continue;
+                      }
+                      p.setColor(0xFF3B2C22);
+                      c.save();
+                      c.rotate((wr.x + wr.y) % 60f, wr.x, wr.y);
+                      rr.set(wr.x - 26, wr.y - 14, wr.x + 26, wr.y + 14);
+                      c.drawRect(rr, p);
+                      p.setColor(0xFF5B4433);
+                      c.drawRect(wr.x - 18, wr.y - 8, wr.x + 18, wr.y + 8, p);
+                      c.restore();
+                      p.setColor(0x55FFE08A);
+                      c.drawCircle(wr.x, wr.y, 34f + (float) Math.sin(time * 3f) * 5f, p);
+                  }
+
+                  for (Ship s : enemies) {
+                      drawShip(c, s, true);
+                  }
+                  drawShip(c, player, false);
+
+                  for (Ball b : balls) {
+                      p.setColor(b.enemy ? 0xFFFF9A6A : 0xFFFFE2A0);
+                      c.drawCircle(b.x, b.y, 3.4f, p);
+                  }
+                  for (Spark s : sparks) {
+                      p.setColor(s.color);
+                      p.setAlpha((int) (Math.min(1f, s.life * 2f) * 200));
+                      c.drawCircle(s.x, s.y, s.size, p);
+                  }
+                  p.setAlpha(255);
+              }
+
+              private void drawPortMark(Canvas c, Port pt) {
+                  p.setColor(0xFF6B4A2A);
+                  c.drawRect(pt.x - 30, pt.y - 40, pt.x - 22, pt.y + 40, p);
+                  c.drawRect(pt.x - 22, pt.y + 32, pt.x + 26, pt.y + 40, p);
+                  p.setColor(0xFFE8DCC0);
+                  c.drawCircle(pt.x - 26, pt.y - 46, 7f, p);
+                  if (pt == nearPort) {
+                      tp.setColor(0xFFFFFFFF);
+                      tp.setTextSize(11f);
+                      c.drawText(pt.name, pt.x, pt.y - 58, tp);
+                  }
+              }
+
+              private void drawShip(Canvas c, Ship s, boolean enemy) {
+                  c.save();
+                  c.translate(s.x, s.y);
+                  c.rotate((float) Math.toDegrees(s.ang));
+                  float L = 26f + s.type * 9f;
+                  float Wd = 11f + s.type * 2.5f;
+                  path.reset();
+                  path.moveTo(L, 0);
+                  path.lineTo(L * 0.2f, -Wd);
+                  path.lineTo(-L, -Wd * 0.7f);
+                  path.lineTo(-L, Wd * 0.7f);
+                  path.lineTo(L * 0.2f, Wd);
+                  path.close();
+                  p.setColor(enemy ? 0xFF3A2A26 : 0xFF6B4A2A);
+                  c.drawPath(path, p);
+                  p.setColor(enemy ? 0xFF8C7A6A : 0xFFD8C6A0);
+                  p.setAlpha(200);
+                  c.drawCircle(L * 0.1f, 0, Wd * 0.55f, p);
+                  p.setAlpha(255);
+                  p.setColor(enemy ? 0xFF8B2E24 : 0xFFE0B44A);
+                  c.drawRect(-L * 0.95f, -1.5f, -L * 0.2f, 1.5f, p);
+                  c.restore();
+              }
+
+              private void drawNight(Canvas c, float w, float h) {
+                  float na = nightAlpha();
+                  if (na > 0.01f) {
+                      p.setColor(0xFF02040A);
+                      p.setAlpha((int) (na * 150));
+                      c.drawRect(0, 0, w, h, p);
+                      p.setAlpha(255);
+                  }
+                  if (storm) {
+                      p.setColor(0xFF2A3440);
+                      p.setAlpha(90);
+                      c.drawRect(0, 0, w, h, p);
+                      p.setAlpha(255);
+                  }
+              }
+
+              private void drawHud(Canvas c, float w, float h) {
+                  float s = hudScale;
+                  int a = (int) (255 * hudAlpha);
+                  p.setColor(0xFF08131C);
+                  p.setAlpha((int) (a * 0.62f));
+                  c.drawRect(0, 0, w, 34f * s, p);
+                  p.setAlpha(255);
+
+                  bar(c, 10f * s, 8f * s, 120f * s, player.hull / player.hullMax, 0xFFC0453A, a);
+                  bar(c, 10f * s, 22f * s, 120f * s, food / 99f, 0xFF7FB04A, a);
+                  bar(c, 140f * s, 8f * s, 120f * s, water / 99f, 0xFF4A8FB0, a);
+                  bar(c, 140f * s, 22f * s, 120f * s, morale, 0xFFC9A227, a);
+
+                  tp.setColor(0xFFE8EEF2);
+                  tp.setAlpha(a);
+                  tp.setTextSize(11f * s);
+                  c.drawText("CASCO", 70f * s, 33f * s, tp);
+                  c.drawText("COMIDA", 70f * s, 31f * s + 12f * s, tp);
+                  tp.setTextAlign(Paint.Align.LEFT);
+                  tp.setTextSize(12f * s);
+                  c.drawText("Oro " + (int) gold + "   Balas " + ammo + "   Bodega " + cargoUsed + "/"
+                          + SHIP_CARGO[player.type] + "   Trip " + player.crew + "/"
+                          + SHIP_CREW[player.type] + "   " + SHIP_NAME[player.type],
+                          280f * s, 20f * s, tp);
+                  tp.setTextAlign(Paint.Align.CENTER);
+                  tp.setAlpha(255);
+
+                  if (fishing) {
+                      float bw = 240f * s;
+                      float bx = w / 2f - bw / 2f;
+                      float by = h * 0.62f;
+                      p.setColor(0xCC0A1520);
+                      rr.set(bx - 8, by - 22, bx + bw + 8, by + 18);
+                      c.drawRoundRect(rr, 8, 8, p);
+                      p.setColor(0xFF22455C);
+                      c.drawRect(bx, by - 6, bx + bw, by + 6, p);
+                      p.setColor(0xFF3FA34D);
+                      c.drawRect(bx + (fishZone - fishZoneW / 2f) * bw, by - 6,
+                              bx + (fishZone + fishZoneW / 2f) * bw, by + 6, p);
+                      p.setColor(0xFFF2E9C9);
+                      c.drawRect(bx + fishMark * bw - 2, by - 12, bx + fishMark * bw + 2, by + 12, p);
+                      tp.setColor(0xFFDCE6EC);
+                      tp.setTextSize(12f * s);
+                      c.drawText("Pulsa B cuando la marca esté en verde", w / 2f, by - 28, tp);
+                  }
+              }
+
+              private void bar(Canvas c, float x, float y, float w, float v, int col, int a) {
+                  float vv = v;
+                  if (vv < 0f) {
+                      vv = 0f;
+                  }
+                  if (vv > 1f) {
+                      vv = 1f;
+                  }
+                  p.setColor(0xFF16222C);
+                  p.setAlpha((int) (a * 0.8f));
+                  c.drawRect(x, y, x + w, y + 8f * hudScale, p);
+                  p.setColor(col);
+                  p.setAlpha(a);
+                  c.drawRect(x, y, x + w * vv, y + 8f * hudScale, p);
+                  p.setAlpha(255);
+              }
+
+              private void drawSticks(Canvas c, float w, float h) {
+                  stickR = 62f * hudScale;
+                  lBaseX = 105f * hudScale;
+                  lBaseY = h - 105f * hudScale;
+                  rBaseX = w - 265f * hudScale;
+                  rBaseY = h - 105f * hudScale;
+                  p.setColor(0x33FFFFFF);
+                  p.setStyle(Paint.Style.STROKE);
+                  p.setStrokeWidth(2f);
+                  c.drawCircle(lBaseX, lBaseY, stickR, p);
+                  c.drawCircle(rBaseX, rBaseY, stickR, p);
+                  p.setStyle(Paint.Style.FILL);
+                  p.setColor(0x55E8EEF2);
+                  c.drawCircle(lBaseX + lx * stickR, lBaseY + ly * stickR, 24f * hudScale, p);
+                  c.drawCircle(rBaseX + rx * stickR, rBaseY + ry * stickR, 24f * hudScale, p);
+                  tp.setColor(0x88E8EEF2);
+                  tp.setTextSize(9f * hudScale);
+                  c.drawText("TIMÓN", lBaseX, lBaseY + stickR + 14f * hudScale, tp);
+                  c.drawText("CAÑONES", rBaseX, rBaseY + stickR + 14f * hudScale, tp);
+              }
+
+              private void drawButtons(Canvas c, float w, float h) {
+                  bR = 26f * hudScale;
+                  float cx = w - 105f * hudScale;
+                  float cy = h - 215f * hudScale;
+                  bAx = cx;
+                  bAy = cy + 52f * hudScale;
+                  bBx = cx + 52f * hudScale;
+                  bBy = cy;
+                  bXx = cx - 52f * hudScale;
+                  bXy = cy;
+                  bYx = cx;
+                  bYy = cy - 52f * hudScale;
+                  btn(c, bAx, bAy, "A", 0xFF3FA34D);
+                  btn(c, bBx, bBy, "B", 0xFFC0453A);
+                  btn(c, bXx, bXy, "X", 0xFF2F6FA8);
+                  btn(c, bYx, bYy, "Y", 0xFFC9A227);
+                  bStartX = w - 46f * hudScale;
+                  bStartY = 54f * hudScale;
+                  btn(c, bStartX, bStartY, "III", 0xFF4A5560);
+              }
+
+              private void btn(Canvas c, float x, float y, String label, int col) {
+                  p.setColor(col);
+                  p.setAlpha(190);
+                  c.drawCircle(x, y, bR, p);
+                  p.setAlpha(255);
+                  tp.setColor(0xFFFFFFFF);
+                  tp.setTextSize(15f * hudScale);
+                  c.drawText(label, x, y + 5.5f * hudScale, tp);
+              }
+
+              private void drawPrompts(Canvas c, float w, float h) {
+                  String msg = null;
+                  if (fishing) {
+                      msg = "B  lanzar la caña";
+                  } else if (nearWreck != null) {
+                      msg = "B  saquear el pecio (" + nearWreck.hits + "/5)";
+                  } else if (nearPort != null) {
+                      msg = "B  atracar en " + nearPort.name;
+                  } else if (anchored && isWater(tileAtWorld(player.x, player.y))) {
+                      msg = "B  pescar";
+                  }
+                  if (msg != null) {
+                      tp.setColor(0xFFF2E9C9);
+                      tp.setTextSize(13f * hudScale);
+                      p.setColor(0xAA08131C);
+                      float tw = tp.measureText(msg);
+                      rr.set(w / 2f - tw / 2f - 14, h - 46f * hudScale, w / 2f + tw / 2f + 14,
+                              h - 22f * hudScale);
+                      c.drawRoundRect(rr, 8, 8, p);
+                      c.drawText(msg, w / 2f, h - 30f * hudScale, tp);
+                  }
+              }
+
+              private void drawMap(Canvas c, float w, float h) {
+                  p.setColor(0xE6050A10);
+                  c.drawRect(0, 0, w, h, p);
+                  float mw = Math.min(w - 80, h - 120);
+                  float mx = w / 2f - mw / 2f;
+                  float my = 70f;
+                  p.setColor(0xFF0C2436);
+                  c.drawRect(mx, my, mx + mw, my + mw, p);
+                  float cs = mw / W;
+                  for (int y = 0; y < H; y += 2) {
+                      for (int x = 0; x < W; x += 2) {
+                          byte t = map[y * W + x];
+                          if (isWater(t)) {
+                              continue;
+                          }
+                          p.setColor(t == ROCK ? 0xFF8A8578 : t == SAND ? 0xFFD9C48A : 0xFF4E7B3C);
+                          c.drawRect(mx + x * cs, my + y * cs, mx + (x + 2) * cs, my + (y + 2) * cs, p);
+                      }
+                  }
+                  for (Port pt : ports) {
+                      p.setColor(0xFFE0B44A);
+                      c.drawCircle(mx + pt.x / TS * cs, my + pt.y / TS * cs, 4f, p);
+                  }
+                  p.setColor(0xFFE8EEF2);
+                  c.drawCircle(mx + player.x / TS * cs, my + player.y / TS * cs, 5f, p);
+                  tp.setColor(0xFFE8EEF2);
+                  tp.setTextSize(14f);
+                  c.drawText("X  cerrar el mapa", w / 2f, my + mw + 30f, tp);
+              }
+
+              private void drawPort(Canvas c, float w, float h) {
+                  if (nearPort == null) {
+                      state = ST_PLAY;
+                      return;
+                  }
+                  p.setColor(0xEE050A10);
+                  c.drawRect(0, 0, w, h, p);
+                  tp.setColor(0xFFE8DCC0);
+                  tp.setTextSize(22f);
+                  c.drawText(nearPort.name, w / 2f, 62f, tp);
+                  tp.setColor(0xFF9FB4C2);
+                  tp.setTextSize(13f);
+                  c.drawText("Oro: " + (int) gold + "   Balas: " + ammo + "   Bodega: "
+                          + cargoUsed + "/" + SHIP_CARGO[player.type], w / 2f, 88f, tp);
+
+                  String[] labels = new String[10];
+                  labels[0] = "Reparar casco (" + (int) ((player.hullMax - player.hull) * 1.6f) + ")";
+                  labels[1] = "Comprar 10 balas (12)";
+                  labels[2] = "Comprar agua (8)";
+                  labels[3] = "Contratar tripulante (25)";
+                  for (int k = 0; k < 4; k++) {
+                      labels[4 + k] = "Vender " + cargo[k] + " " + GOODS[k]
+                              + " (" + (int) (GOODS_BASE[k] * nearPort.mult[k]) + "/ud)";
+                  }
+                  labels[8] = player.type < 3
+                          ? "Comprar " + SHIP_NAME[player.type + 1] + " (" + SHIP_PRICE[player.type + 1] + ")"
+                          : "Ya tienes el mayor navío";
+                  labels[9] = "Zarpar";
+
+                  float bw = Math.min(560f, w - 120f);
+                  float bh = 34f;
+                  float bx = w / 2f - bw / 2f;
+                  float by = 104f;
+                  for (int i = 0; i < 10; i++) {
+                      float y = by + i * (bh + 6f);
+                      boolean on = i != 8 || player.type < 3;
+                      p.setColor(on ? 0xFF16242F : 0xFF101820);
+                      rr.set(bx, y, bx + bw, y + bh);
+                      c.drawRoundRect(rr, 8, 8, p);
+                      tp.setColor(on ? 0xFFDCE6EC : 0xFF5A6670);
+                      tp.setTextSize(13f);
+                      c.drawText(labels[i], w / 2f, y + 22f, tp);
+                  }
+                  portBtns[0] = bx;
+                  portBtns[1] = by;
+                  portBtns[2] = bw;
+                  portBtns[3] = bh + 6f;
+              }
+
+              private void drawSettings(Canvas c, float w, float h) {
+                  p.setColor(0xEE050A10);
+                  c.drawRect(0, 0, w, h, p);
+                  tp.setColor(0xFFE8EEF2);
+                  tp.setTextSize(20f);
+                  c.drawText("AJUSTES", w / 2f, 48f, tp);
+
+                  slider(c, w, 96f, "Música", volMusic);
+                  slider(c, w, 140f, "Efectos", volSfx);
+                  slider(c, w, 184f, "Escala de interfaz", (hudScale - 0.8f) / 0.6f);
+                  slider(c, w, 228f, "Opacidad de interfaz", (hudAlpha - 0.4f) / 0.6f);
+
+                  tp.setColor(0xFFDCE6EC);
+                  tp.setTextSize(13f);
+                  c.drawText("Calidad gráfica: " + (quality == 2 ? "Alta" : quality == 1 ? "Media" : "Baja"),
+                          w / 2f, 286f, tp);
+                  float bx = w / 2f - 150f;
+                  for (int i = 0; i < 3; i++) {
+                      p.setColor(quality == i ? 0xFFC0453A : 0xFF16242F);
+                      rr.set(bx + i * 104f, 298f, bx + i * 104f + 96f, 334f);
+                      c.drawRoundRect(rr, 8, 8, p);
+                      tp.setColor(0xFFFFFFFF);
+                      c.drawText(i == 2 ? "Alta" : i == 1 ? "Media" : "Baja",
+                              bx + i * 104f + 48f, 320f, tp);
+                  }
+                  p.setColor(0xFF3FA34D);
+                  rr.set(w / 2f - 90f, h - 78f, w / 2f + 90f, h - 36f);
+                  c.drawRoundRect(rr, 10, 10, p);
+                  tp.setColor(0xFFFFFFFF);
+                  tp.setTextSize(15f);
+                  c.drawText("Volver", w / 2f, h - 52f, tp);
+                  settingsBtns[0] = w / 2f - 90f;
+                  settingsBtns[1] = h - 78f;
+                  settingsBtns[2] = 180f;
+                  settingsBtns[3] = 42f;
+                  settingsBtns[4] = bx;
+                  settingsBtns[5] = 298f;
+              }
+
+              private void slider(Canvas c, float w, float y, String label, float value) {
+                  float v = value;
+                  if (v < 0f) {
+                      v = 0f;
+                  }
+                  if (v > 1f) {
+                      v = 1f;
+                  }
+                  float bw = Math.min(420f, w - 240f);
+                  float bx = w / 2f - bw / 2f + 40f;
+                  tp.setColor(0xFFDCE6EC);
+                  tp.setTextSize(12f);
+                  tp.setTextAlign(Paint.Align.RIGHT);
+                  c.drawText(label, bx - 16f, y + 5f, tp);
+                  tp.setTextAlign(Paint.Align.CENTER);
+                  p.setColor(0xFF16242F);
+                  c.drawRect(bx, y - 3f, bx + bw, y + 3f, p);
+                  p.setColor(0xFF3FA34D);
+                  c.drawRect(bx, y - 3f, bx + bw * v, y + 3f, p);
+                  p.setColor(0xFFE8EEF2);
+                  c.drawCircle(bx + bw * v, y, 9f, p);
+              }
+
+              private void drawDead(Canvas c, float w, float h) {
+                  p.setColor(0xE6050A10);
+                  c.drawRect(0, 0, w, h, p);
+                  tp.setColor(0xFFC0453A);
+                  tp.setTextSize(30f);
+                  c.drawText("EL MAR TE HA RECLAMADO", w / 2f, h / 2f - 30f, tp);
+                  tp.setColor(0xFF9FB4C2);
+                  tp.setTextSize(14f);
+                  c.drawText("Oro reunido: " + (int) gold + "   Navío: " + SHIP_NAME[player.type],
+                          w / 2f, h / 2f + 10f, tp);
+                  p.setColor(0xFF3FA34D);
+                  rr.set(w / 2f - 100f, h / 2f + 44f, w / 2f + 100f, h / 2f + 88f);
+                  c.drawRoundRect(rr, 10, 10, p);
+                  tp.setColor(0xFFFFFFFF);
+                  tp.setTextSize(16f);
+                  c.drawText("Nuevo viaje", w / 2f, h / 2f + 72f, tp);
+              }
+
+              private void drawStart(Canvas c, float w, float h) {
+                  p.setColor(0xFF071019);
+                  c.drawRect(0, 0, w, h, p);
+                  tp.setColor(0xFFE8DCC0);
+                  tp.setTextSize(40f);
+                  c.drawText("CORSARIO", w / 2f, h / 2f - 40f, tp);
+                  tp.setColor(0xFF7F97A6);
+                  tp.setTextSize(14f);
+                  c.drawText("Sobrevive. Pesca. Saquea. Vende. No te hundas.", w / 2f, h / 2f, tp);
+                  p.setColor(0xFF3FA34D);
+                  rr.set(w / 2f - 110f, h / 2f + 34f, w / 2f + 110f, h / 2f + 80f);
+                  c.drawRoundRect(rr, 10, 10, p);
+                  tp.setColor(0xFFFFFFFF);
+                  tp.setTextSize(17f);
+                  c.drawText("ZARPAR", w / 2f, h / 2f + 63f, tp);
+                  tp.setColor(0xFF6D8492);
+                  tp.setTextSize(12f);
+                  c.drawText("Stick izq. timón · Stick der. cañones · A dispara · B interactúa · Y ancla · X mapa",
+                          w / 2f, h - 34f, tp);
+              }
+
+              @Override
+              public boolean onTouchEvent(MotionEvent e) {
+                  float x = e.getX();
+                  float y = e.getY();
+                  int idx = e.getActionIndex();
+                  int id = e.getPointerId(idx);
+                  switch (e.getActionMasked()) {
+                      case MotionEvent.ACTION_DOWN:
+                      case MotionEvent.ACTION_POINTER_DOWN: {
+                          if (state == ST_START) {
+                              state = ST_PLAY;
+                              resetPlayer();
+                              return true;
+                          }
+                          if (state == ST_DEAD) {
+                              state = ST_PLAY;
+                              resetPlayer();
+                              return true;
+                          }
+                          if (state == ST_SETTINGS) {
+                              if (inside(x, y, settingsBtns[0], settingsBtns[1],
+                                      settingsBtns[2], settingsBtns[3])) {
+                                  saveSettings();
+                                  state = ST_PLAY;
+                                  return true;
+                              }
+                              for (int i = 0; i < 3; i++) {
+                                  float bx = settingsBtns[4] + i * 104f;
+                                  if (inside(x, y, bx, settingsBtns[5], 96f, 36f)) {
+                                      quality = i;
+                                      saveSettings();
+                                      return true;
+                                  }
+                              }
+                              if (y > 80f && y < 250f && x > getWidth() / 2f - 240f
+                                      && x < getWidth() / 2f + 240f) {
+                                  int which = (int) ((y - 80f) / 44f);
+                                  dragSlider = which;
+                                  applySlider(which, x);
+                              }
+                              return true;
+                          }
+                          if (state == ST_PORT) {
+                              float bx = portBtns[0];
+                              float bw = portBtns[2];
+                              for (int i = 0; i < 10; i++) {
+                                  float by = portBtns[1] + i * portBtns[3];
+                                  if (inside(x, y, bx, by, bw, portBtns[3] - 6f)) {
+                                      buy(i);
+                                      return true;
+                                  }
+                              }
+                              return true;
+                          }
+                          if (state == ST_MAP) {
+                              state = ST_PLAY;
+                              return true;
+                          }
+                          if (state == ST_PLAY) {
+                              if (inside(x, y, bStartX - 26f, bStartY - 26f, 52f, 52f)) {
+                                  state = ST_SETTINGS;
+                                  return true;
+                              }
+                              if (inside(x, y, bAx - bR, bAy - bR, bR * 2f, bR * 2f)) {
+                                  fire();
+                                  return true;
+                              }
+                              if (inside(x, y, bBx - bR, bBy - bR, bR * 2f, bR * 2f)) {
+                                  doAction();
+                                  return true;
+                              }
+                              if (inside(x, y, bXx - bR, bXy - bR, bR * 2f, bR * 2f)) {
+                                  state = ST_MAP;
+                                  return true;
+                              }
+                              if (inside(x, y, bYx - bR, bYy - bR, bR * 2f, bR * 2f)) {
+                                  player.vel = 0f;
+                                  return true;
+                              }
+                              if (x < getWidth() * 0.45f) {
+                                  leftPtr = id;
+                                  lx = 0f;
+                                  ly = 0f;
+                              } else {
+                                  rightPtr = id;
+                                  rx = 0f;
+                                  ry = 0f;
+                              }
+                          }
+                          return true;
+                      }
+                      case MotionEvent.ACTION_MOVE: {
+                          if (dragSlider >= 0) {
+                              applySlider(dragSlider, x);
+                              return true;
+                          }
+                          for (int i = 0; i < e.getPointerCount(); i++) {
+                              int pid = e.getPointerId(i);
+                              float px = e.getX(i);
+                              float py = e.getY(i);
+                              if (pid == leftPtr) {
+                                  lx = clamp((px - lBaseX) / stickR);
+                                  ly = clamp(-(py - lBaseY) / stickR);
+                              } else if (pid == rightPtr) {
+                                  rx = clamp((px - rBaseX) / stickR);
+                                  ry = clamp(-(py - rBaseY) / stickR);
+                              }
+                          }
+                          return true;
+                      }
+                      case MotionEvent.ACTION_UP:
+                      case MotionEvent.ACTION_POINTER_UP: {
+                          if (dragSlider >= 0) {
+                              dragSlider = -1;
+                              saveSettings();
+                              return true;
+                          }
+                          if (id == leftPtr) {
+                              leftPtr = -1;
+                              lx = 0f;
+                              ly = 0f;
+                          }
+                          if (id == rightPtr) {
+                              rightPtr = -1;
+                              rx = 0f;
+                              ry = 0f;
+                          }
+                          return true;
+                      }
+                      case MotionEvent.ACTION_CANCEL: {
+                          leftPtr = -1;
+                          rightPtr = -1;
+                          lx = 0f;
+                          ly = 0f;
+                          rx = 0f;
+                          ry = 0f;
+                          dragSlider = -1;
+                          return true;
+                      }
+                      default:
+                          return true;
+                  }
+              }
+
+              private void applySlider(int which, float x) {
+                  float bw = Math.min(420f, getWidth() - 240f);
+                  float bx = getWidth() / 2f - bw / 2f + 40f;
+                  float v = clamp((x - bx) / bw);
+                  if (which == 0) {
+                      volMusic = v;
+                      shanty.setVolume(volMusic * 0.7f);
+                  } else if (which == 1) {
+                      volSfx = v;
+                  } else if (which == 2) {
+                      hudScale = 0.8f + v * 0.6f;
+                  } else if (which == 3) {
+                      hudAlpha = 0.4f + v * 0.6f;
+                  }
+              }
+
+              private static float clamp(float v) {
+                  return v < -1f ? -1f : (v > 1f ? 1f : v);
+              }
+
+              private static boolean inside(float x, float y, float rx, float ry, float rw, float rh) {
+                  return x >= rx && y >= ry && x <= rx + rw && y <= ry + rh;
+              }
+          }
+          EOF_O
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.7'
+
+      - name: Compilar APK
+        run: gradle assembleDebug --no-daemon --stacktrace
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: corsario-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.1.${{ github.run_number }}
+          name: Corsario v1.1.${{ github.run_number }}
+          files: app/build/outputs/apk/debug/app-debug.apk
